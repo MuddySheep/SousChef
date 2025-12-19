@@ -1,0 +1,7 @@
+{
+  "name": "ICE Culinary AI Assistant V2",
+  "description": "Full LMS integration for the Institute of Culinary Education, featuring 'Sous' AI mentor, course management, student analytics, and professional culinary design.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

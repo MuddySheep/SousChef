@@ -1,0 +1,96 @@
+# MemMachine Configuration for ICE Culinary AI Assistant
+#
+# This file configures the MemMachine memory layer for persistent
+# student conversations, curriculum knowledge, and analytics.
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+
+# Database configuration (PostgreSQL with pgvector)
+database:
+  type: "postgresql"
+  host: "${MM_DB_HOST:-localhost}"
+  port: ${MM_DB_PORT:-5432}
+  name: "${MM_DB_NAME:-ice_memory}"
+  user: "${MM_DB_USER:-ice_admin}"
+  password: "${MM_DB_PASSWORD}"
+
+  # Connection pool settings
+  pool:
+    min: 2
+    max: 10
+    idle_timeout: 30000
+
+# Neo4j for episodic memory relationships
+graph:
+  type: "neo4j"
+  uri: "${NEO4J_URI:-bolt://localhost:7687}"
+  user: "${NEO4J_USER:-neo4j}"
+  password: "${NEO4J_PASSWORD}"
+
+# Embedding model configuration
+embedder:
+  provider: "openai"
+  model: "text-embedding-3-small"
+  api_key: "${OPENAI_API_KEY}"
+  dimensions: 1536
+  batch_size: 100
+
+# LLM for semantic extraction and analysis
+model:
+  provider: "anthropic"
+  model_name: "claude-sonnet-4-20250514"
+  api_key: "${ANTHROPIC_API_KEY}"
+  max_tokens: 4096
+  temperature: 0.7
+
+# Reranking configuration
+reranker:
+  type: "rrf"  # Reciprocal Rank Fusion
+  weights:
+    episodic: 0.4
+    semantic: 0.6
+
+# Memory extraction settings
+extraction:
+  enabled: true
+  min_confidence: 0.7
+  extract_entities: true
+  extract_relations: true
+
+# Organization and project defaults
+defaults:
+  org_id: "ice-culinary"
+  projects:
+    - id: "student-conversations"
+      description: "Individual student chat history with Sous AI mentor"
+      isolation: "per_user"
+      memory_types:
+        episodic: true
+        semantic: true
+
+    - id: "analytics-aggregate"
+      description: "Anonymized question patterns for faculty insights"
+      isolation: "shared"
+      memory_types:
+        episodic: true
+        semantic: true
+
+# Curriculum projects are created dynamically per course
+curriculum:
+  project_prefix: "curriculum-"
+  default_chunk_size: 500
+  overlap_size: 50
+
+# Logging
+logging:
+  level: "${LOG_LEVEL:-info}"
+  format: "json"
+
+# Rate limiting
+rate_limits:
+  search:
+    requests_per_minute: 100
+  add:
+    requests_per_minute: 50
